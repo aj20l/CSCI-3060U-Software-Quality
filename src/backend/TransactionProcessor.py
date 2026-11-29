@@ -1,5 +1,3 @@
-import sys
-
 from FileManager import FileManager
 from UserAccountManager import UserAccountsManager
 from GameCollectionManager import GameCollectionManager
@@ -133,11 +131,3 @@ class FailedTransactionLogger:
         error_message = f"{Code.ERROR_PREFIX}Transaction '{transaction}' failed - Reason: {reason}"
         self.failed_transactions.append(error_message)
         print(error_message)
-
-    def log_fatal_error(self, error_type, reason, filename):
-            error_message = (
-                f"{Code.ERROR_PREFIX}{error_type} - {reason} (File: '{filename}')"
-            )
-            self.failed_transactions.append(error_message)
-            print(error_message)
-            sys.exit(1)
