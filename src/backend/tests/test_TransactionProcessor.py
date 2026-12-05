@@ -1,4 +1,5 @@
-from TransactionProcessor import TransactionProcessor, Transaction
+import pytest
+from TransactionProcessor import TransactionProcessor, Transaction, FailedTransactionLogger
 from FileManager import FileManager
 from UserAccountManager import UserAccountsManager, Account
 from GameCollectionManager import GameCollectionManager, GameCollection
@@ -172,7 +173,53 @@ class TestTransactionProcessor:
         transaction_processor.process_transactions(transaction)
 
         assert transaction_processor.user_account_manager.get_account(username).get_credits() == expected_new_credit_amount
-        
 
+class TestFailedTransactionLogger:
+    def test__init__(self):
+        logger = FailedTransactionLogger()
+
+        assert logger.failed_transactions == []
+
+    def test_log_failure(self, capsys):
+        logger = FailedTransactionLogger()
+        transaction = "01 newplayer       FS 000000.00"
+        reason = "Account already exists"
+        expected_message = f"{Code.ERROR_PREFIX}Transaction '{transaction}' failed - Reason: {reason}"
+
+        logger.log_failure(transaction, reason)
+        captured = capsys.readouterr()
+
+        assert logger.failed_transactions == [expected_message]
+        assert captured.out.strip() == expected_message
+
+    def test_log_multiple_failures(self):
+        logger = FailedTransactionLogger()
+        t1 = "02 missinguser     FS 000000.00"
+        r1 = "User does not exist"
+        t2 = "05 buyer01         seller01        000500.00"
+        r2 = "Insufficient seller credits"
+
+        logger.log_failure(t1, r1)
+        logger.log_failure(t2, r2)
+
+        assert len(logger.failed_transactions) == 2
+        assert logger.failed_transactions[0] == f"{Code.ERROR_PREFIX}Transaction '{t1}' failed - Reason: {r1}"
+        assert logger.failed_transactions[1] == f"{Code.ERROR_PREFIX}Transaction '{t2}' failed - Reason: {r2}"
+
+    def test_log_fatal_error(self, capsys):
+        logger = FailedTransactionLogger()
+        error_type = "FileNotFoundError"
+        reason = "Daily transaction file missing"
+        filename = "daily_transactions.txt"
+        expected_message = f"{Code.ERROR_PREFIX}{error_type} - {reason} (File: '{filename}')"
+
+        with pytest.raises(SystemExit) as exc_info:
+            logger.log_fatal_error(error_type, reason, filename)
+
+        captured = capsys.readouterr()
+
+        assert exc_info.value.code == 1
+        assert logger.failed_transactions == [expected_message]
+        assert captured.out.strip() == expected_message
 
         
