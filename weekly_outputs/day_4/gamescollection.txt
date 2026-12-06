@@ -1,0 +1,5 @@
+Celeste                    fulluser       
+Spiderman                  seller01       
+Hades                      seller01       
+Celeste                    admin01        
+END

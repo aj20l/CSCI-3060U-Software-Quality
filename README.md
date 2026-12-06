@@ -126,3 +126,29 @@ Each test is three files with the same name:
 | `tests/expected/NAME.etf` | the expected Daily Transaction File |
 
 All 46 tests use the same data files in `data/` (7 accounts, 5 games, 1 collection entry). They cover login, logout, addcredit, create, delete, sell, buy, refund, the list commands and search, and include both valid and invalid actions. Expected results come from the requirements.
+
+## 7. Integration Scripts (`daily.sh` and `weekly.sh`)
+
+The `daily.sh` and `weekly.sh` scripts in the project root automate running the Front End and Back End together (requires Bash / Git Bash on Windows).
+
+### Make Scripts Executable
+From the project root directory:
+
+chmod +x daily.sh weekly.sh
+
+### Run a Single Day (`daily.sh`)
+Pass the folder containing that day's session `.txt` files as an argument:
+
+./daily.sh sessions/day1
+
+1. **Front End**: Runs `distribution-system` (`distribution-system.exe` on Windows) for every `.txt` session file inside the specified folder, generating separate `.atf` transaction files.
+2. **Merge**: Concatenates all generated `.atf` files into `src/data/transout.atf`.
+3. **Back End**: Executes `src/backend/backend.py`, updating `currentaccounts.txt`, `availablegames.txt`, and `gamescollection.txt` in place inside `src/data/`.
+
+### Run a Full 5-Day Week (`weekly.sh`)
+
+./weekly.sh
+
+1. Calls `./daily.sh` five consecutive times (`sessions/day1` through `sessions/day5`), automatically feeding each day's updated `src/data/` files into the next day.
+2. Saves daily snapshots of `currentaccounts.txt`, `availablegames.txt`, `gamescollection.txt`, and `merged_transout_day_X.atf` inside `weekly_outputs/day_1` through `weekly_outputs/day_5`.
+3. **Note**: Because `backend.py` modifies `src/data/` in place, restore the initial `.txt` data files into `src/data/` before starting a fresh weekly run.

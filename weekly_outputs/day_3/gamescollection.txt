@@ -1,0 +1,3 @@
+Celeste                    fulluser       
+Spiderman                  seller01       
+END
