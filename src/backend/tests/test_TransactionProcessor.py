@@ -177,7 +177,7 @@ class TestTransactionProcessor:
 class TestFailedTransactionLogger:
     def test__init__(self):
         logger = FailedTransactionLogger()
-
+        
         assert logger.failed_transactions == []
 
     def test_log_failure(self, capsys):
@@ -221,5 +221,3 @@ class TestFailedTransactionLogger:
         assert exc_info.value.code == 1
         assert logger.failed_transactions == [expected_message]
         assert captured.out.strip() == expected_message
-
-        

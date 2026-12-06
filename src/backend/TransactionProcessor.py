@@ -1,3 +1,5 @@
+import sys
+
 from FileManager import FileManager
 from UserAccountManager import UserAccountsManager
 from GameCollectionManager import GameCollectionManager
@@ -137,4 +139,3 @@ class FailedTransactionLogger:
         self.failed_transactions.append(error_message)
         print(error_message)
         sys.exit(1)
-
