@@ -1,9 +1,0 @@
-admin01         AA 000500.00
-fulluser        FS 000100.00
-buyer01         BS 000105.00
-seller01        SS 000045.00
-pooruser        BS 000010.00
-sysadmin        AA 000900.00
-newplayer       SS 000200.00
-admin02         AA 000300.00
-END
