@@ -1,0 +1,8 @@
+login
+admin02
+listgames
+refund
+admin02
+seller01
+20.00
+logout

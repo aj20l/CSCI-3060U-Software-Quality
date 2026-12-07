@@ -1,0 +1,12 @@
+login
+fulluser
+buy
+Spiderman
+seller01
+buy
+Spiderman
+seller01
+sell
+session2game
+29.00
+logout
