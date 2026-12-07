@@ -158,4 +158,3 @@ class FailedTransactionLogger:
         self.failed_transactions.append(error_message)
         print(error_message)
         sys.exit(1)
-
