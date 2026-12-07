@@ -1,3 +1,4 @@
+import sys
 from FileManager import FileManager
 from UserAccountManager import UserAccountsManager
 from GameCollectionManager import GameCollectionManager
@@ -18,6 +19,7 @@ class Transaction:
 
 class TransactionProcessor:
     def __init__(self, data_path=Code.DATA_PATH):
+        self.logger = FailedTransactionLogger()
         self.file_manager = FileManager(data_path)
         self.user_account_manager = UserAccountsManager()
         self.game_collection_manager = GameCollectionManager()
@@ -61,66 +63,85 @@ class TransactionProcessor:
 
     # help method to process transaction
     def process_transactions(self, transaction):
-        if transaction.get_code() == Code.CODE_END_OF_SESSION:
-            pass
-        elif transaction.get_code() == Code.CODE_CREATE:
-            # processes transactions with the create code
-            self.user_account_manager.load_account(str(transaction))
+        try:
+            if transaction.get_code() == Code.CODE_END_OF_SESSION:
+                pass
+            elif transaction.get_code() == Code.CODE_CREATE:
+                # processes transactions with the create code
+                username = str(transaction)[:Code.USERNAME_WIDTH]
+                if self.user_account_manager.get_account(username) is not None:
+                    self.logger.log_failure(transaction, f"Account '{username.strip()}' already exists")
+                    return
+                self.user_account_manager.load_account(str(transaction))
 
-        elif transaction.get_code() == Code.CODE_DELETE:
-            # processes transactions with delete code by username
-            transaction = str(transaction)
-            username = transaction[:Code.USERNAME_WIDTH]
-            account = self.user_account_manager.get_account(username)
-            self.user_account_manager.remove_account(account)
+            elif transaction.get_code() == Code.CODE_DELETE:
+                # processes transactions with delete code by username
+                transaction = str(transaction)
+                username = transaction[:Code.USERNAME_WIDTH]
+                account = self.user_account_manager.get_account(username)
+                if account is None:
+                    self.logger.log_failure(transaction, f"Account '{username.strip()}' does not exist")
+                    return
+                self.user_account_manager.remove_account(account)
 
-        elif transaction.get_code() == Code.CODE_SELL:  
-            # processes transactions with sell code by
-            # loading a new game with the inputted information
-            self.available_games_manager.load_game(str(transaction))
+            elif transaction.get_code() == Code.CODE_SELL:
+                # processes transactions with sell code by
+                # loading a new game with the inputted information
+                self.available_games_manager.load_game(str(transaction))
 
-        elif transaction.get_code() == Code.CODE_BUY:
-            # processes transactions with buy code by 
-            # adding game to users collection
-            self.game_collection_manager.load_collection(str(transaction))
+            elif transaction.get_code() == Code.CODE_BUY:
+                # processes transactions with buy code by
+                # adding game to users collection
+                self.game_collection_manager.load_collection(str(transaction))
 
-        elif transaction.get_code() == Code.CODE_REFUND:
-            # processess transaction with refund code by obtaining
-            # the buyer, seller, and refund amount in the logged transaction
-            transaction = str(transaction)
-            offset = 0
-            buyer = transaction[offset:offset + Code.USERNAME_WIDTH]
-            offset += Code.USERNAME_WIDTH + 1
-            seller = transaction[offset:offset + Code.USERNAME_WIDTH]
-            offset += Code.USERNAME_WIDTH + 1
-            refund_amount = float(transaction[offset:offset + Code.CREDIT_WIDTH])
-            
-            buyer_account = self.user_account_manager.get_account(buyer)
-            buyer_credit = float(buyer_account.get_credits()) + refund_amount
-            formatted = f"{buyer_credit:.2f}".rjust(Code.CREDIT_WIDTH,"0")
-            buyer_account.set_credits(formatted)
+            elif transaction.get_code() == Code.CODE_REFUND:
+                # processess transaction with refund code by obtaining
+                # the buyer, seller, and refund amount in the logged transaction
+                transaction = str(transaction)
+                offset = 0
+                buyer = transaction[offset:offset + Code.USERNAME_WIDTH]
+                offset += Code.USERNAME_WIDTH + 1
+                seller = transaction[offset:offset + Code.USERNAME_WIDTH]
+                offset += Code.USERNAME_WIDTH + 1
+                refund_amount = float(transaction[offset:offset + Code.CREDIT_WIDTH])
 
-            seller_account = self.user_account_manager.get_account(seller)
-            seller_credit = float(seller_account.get_credits()) - refund_amount
-            formatted = f"{seller_credit:.2f}".rjust(Code.CREDIT_WIDTH,"0")
-            seller_account.set_credits(formatted)
+                buyer_account = self.user_account_manager.get_account(buyer)
+                seller_account = self.user_account_manager.get_account(seller)
+                if buyer_account is None or seller_account is None:
+                    self.logger.log_failure(transaction, "Buyer or seller account not found for refund")
+                    return
 
-        elif transaction.get_code() == Code.CODE_ADD_CREDIT:
-            # processes transactions with add credit code
-            transaction = str(transaction)
-            offset = 0
-            username = transaction[offset:offset + Code.USERNAME_WIDTH]
-            offset += Code.USERNAME_WIDTH + 1 + Code.TYPE_WIDTH + 1
-            added_credits = float(transaction[offset:offset + Code.CREDIT_WIDTH])
+                buyer_credit = float(buyer_account.get_credits()) + refund_amount
+                formatted = f"{buyer_credit:.2f}".rjust(Code.CREDIT_WIDTH,"0")
+                buyer_account.set_credits(formatted)
 
-            account = self.user_account_manager.get_account(username)
-            new_credit_amount = float(account.get_credits()) + added_credits
-            formatted = f"{new_credit_amount:.2f}".rjust(Code.CREDIT_WIDTH,"0")
-            account.set_credits(formatted)
+                seller_credit = float(seller_account.get_credits()) - refund_amount
+                formatted = f"{seller_credit:.2f}".rjust(Code.CREDIT_WIDTH,"0")
+                seller_account.set_credits(formatted)
 
-        else:
-            # error should show up for untracked transaction code
-            pass
+            elif transaction.get_code() == Code.CODE_ADD_CREDIT:
+                # processes transactions with add credit code
+                transaction = str(transaction)
+                offset = 0
+                username = transaction[offset:offset + Code.USERNAME_WIDTH]
+                offset += Code.USERNAME_WIDTH + 1 + Code.TYPE_WIDTH + 1
+                added_credits = float(transaction[offset:offset + Code.CREDIT_WIDTH])
+
+                account = self.user_account_manager.get_account(username)
+                if account is None:
+                    self.logger.log_failure(transaction, f"Account '{username.strip()}' not found")
+                    return
+
+                new_credit_amount = float(account.get_credits()) + added_credits
+                formatted = f"{new_credit_amount:.2f}".rjust(Code.CREDIT_WIDTH,"0")
+                account.set_credits(formatted)
+
+            else:
+                # error should show up for untracked transaction code
+                self.logger.log_failure(transaction, f"Unknown transaction code '{transaction.get_code()}'")
+
+        except (ValueError, IndexError) as e:
+            self.logger.log_failure(transaction, f"Malformed transaction data ({e})")
 
 
 class FailedTransactionLogger:
