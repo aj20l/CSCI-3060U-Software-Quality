@@ -1,3 +1,4 @@
+# manager class handling the file read and write 
 class FileManager:
     def __init__(self, filePath, logger = None):
         self.filePath = filePath

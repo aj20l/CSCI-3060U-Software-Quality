@@ -7,6 +7,7 @@ class Game:
         self.seller = seller
         self.price = price
 
+    # override string operator to return the relative information of a game
     def __str__(self):
         return f"{self.name.ljust(Code.GAME_NAME_WIDTH, " ")} {self.seller.ljust(Code.SELLER_USERNAME_WIDTH, " ")} {self.price.ljust(Code.PRICE_WIDTH, " ")}"
 
