@@ -1,20 +1,25 @@
 import Codes as Code
 
+# helper class containig relevent data to an account
 class Account:
     def __init__(self, username, privilege, credits):
         self.username = username
         self.privilege = privilege
         self.credits = credits
 
+    # override string operator to return the relative information of the account
     def __str__(self):
         return f"{self.username.ljust(Code.USERNAME_WIDTH, " ")} {self.privilege.ljust(Code.TYPE_WIDTH, " ")} {self.credits.ljust(Code.CREDIT_WIDTH, " ")}"
 
+    # getter for the username of the account
     def get_username(self):
         return self.username
 
+    # getter for the accounts current credit balance of the account
     def get_credits(self):
         return self.credits
-    
+
+    # setter to alter the current credit balance of the account
     def set_credits(self, credits):
         self.credits = credits
 

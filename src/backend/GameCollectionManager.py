@@ -6,6 +6,7 @@ class GameCollection:
         self.name = name
         self.username = username
 
+    # override string operator to return the relative information of a game collection
     def __str__(self):
         return f"{self.name.ljust(Code.GAME_NAME_WIDTH, " ")} {self.username.ljust(Code.USERNAME_WIDTH, " ")}"
 

@@ -11,12 +11,16 @@ class Transaction:
         self.transaction = transaction[3:]
         self.code = transaction[:2]
 
+    # override string operator to the transaction without the code
     def __str__(self):
         return f"{self.transaction}"
 
+    # getter for the transactions defined code
     def get_code(self):
         return f"{self.code}"
 
+# the main class that handles the backend transaction processing combining 
+# the different classes used in the process
 class TransactionProcessor:
     def __init__(self, data_path=Code.DATA_PATH):
         self.logger = FailedTransactionLogger()
@@ -42,10 +46,6 @@ class TransactionProcessor:
 
         for line in self.file_manager.read_file(Code.AVAILABLE_GAMES_FILE):
             self.available_games_manager.load_game(line)
-
-        # self.user_account_manager.list_accounts()
-        # self.game_collection_manager.list_collection()
-        # self.available_games_manager.list_games()
 
     # writes to respected files after daily transactions have been processed
     def write_files(self):
@@ -144,15 +144,18 @@ class TransactionProcessor:
             self.logger.log_failure(transaction, f"Malformed transaction data ({e})")
 
 
+# manager class that handles logging/outputting errors that occur
 class FailedTransactionLogger:
     def __init__(self):
         self.failed_transactions = []
 
+    # logs the failure with the related transaction and reason
     def log_failure(self, transaction, reason):
         error_message = f"{Code.ERROR_PREFIX}Transaction '{transaction}' failed - Reason: {reason}"
         self.failed_transactions.append(error_message)
         print(error_message)
 
+    # logs fatal errors with the related error type and reason
     def log_fatal_error(self, error_type, reason, filename):
         error_message = f"{Code.ERROR_PREFIX}{error_type} - {reason} (File: '{filename}')"
         self.failed_transactions.append(error_message)
