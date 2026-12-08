@@ -1,9 +1,0 @@
-login
-admin01
-create
-admin02
-admin
-addcredit
-300
-admin02
-logout
